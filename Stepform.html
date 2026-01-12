@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Multi-Step Form</title>
+    <style>
+        :root {
+            --primary: #4834d4;
+            --secondary: #686de0;
+            --success: #22a6b3;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        /* Animated Background */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow-x: hidden;
+        }
+
+        /* @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        } */
+
+        /* Decorative Floating Shapes */
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 50%;
+            z-index: -1;
+            animation: float 20s infinite linear;
+        }
+
+        /* @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; }
+        } */
+
+        /* Main Card */
+        .form-container {
+            background: var(--glass);
+            width: 450px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            position: relative;
+            transform: translateY(0);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .form-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 70px rgba(0,0,0,0.2);
+        }
+ 
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            height: 4px;
+            background: var(--success);
+            width: 0%;
+            z-index: 1;
+            transition: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(-50%);
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border: 3px solid #f1f1f1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            font-weight: bold;
+            color: #ccc;
+            transition: 0.4s;
+        }
+
+        .step-circle.active {
+            border-color: var(--success);
+            color: var(--success);
+            box-shadow: 0 0 15px rgba(34, 166, 179, 0.3);
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step-active {
+            display: block;
+        }
+
+        .form-step-active > * {
+            animation: slideUp 0.6s forwards;
+            opacity: 0;
+        }
+
+        .form-step-active h2 { animation-delay: 0.1s; }
+        .form-step-active .input-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-step-active .input-group:nth-child(3) { animation-delay: 0.3s; }
+        .form-step-active .btn-group { animation-delay: 0.4s; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 { color: #2d3436; margin-bottom: 10px; font-size: 28px; }
+        p { color: #636e72; margin-bottom: 25px; }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: #444; }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(72, 52, 212, 0.1);
+            outline: none;
+        }
+ 
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-next { background: var(--primary); color: white; }
+        .btn-next:hover { background: var(--secondary); transform: scale(1.05); }
+
+        .btn-prev { background: #f1f2f6; color: #2f3542; }
+        .btn-prev:hover { background: #dfe4ea; }
+
+        .btn-submit { 
+            background: var(--success); 
+            color: white; 
+            animation: pulse 2s infinite; 
+        }
+
+        /* @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(34, 166, 179, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(34, 166, 179, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 166, 179, 0); }
+        } */
+    </style>
+</head>
+<body>
+
+    <div class="shape" style="width: 80px; height: 80px; left: 10%; bottom: 10%;"></div>
+    <div class="shape" style="width: 120px; height: 120px; right: 15%; top: 20%;"></div>
+
+    <div class="form-container">
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+            <div class="step-circle active">1</div>
+            <div class="step-circle">2</div>
+            <div class="step-circle">3</div>
+            <div class="step-circle">4</div>
+        </div>
+
+        <form id="multiStepForm">
+            <div class="form-step form-step-active">
+                <h2>Welcome</h2>
+                <p>Let's start with your basic info.</p>
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" placeholder="Pandu Chinnu" required>
+                </div>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" placeholder="example@tcs.com" required>
+                </div>
+                <div class="btn-group">
+                    <div></div>
+                    <button type="button" class="btn btn-next">Next</button>
+                </div>
+            </div>
+
+            <div class="form-step">
+                <h2>Education</h2>
+                <p>Tell us about your studies.</p>
+                <div class="input-group">
+                    <label>University</label>
+                    <input type="text" placeholder="Enter University Name" required>
+                </div>
+                <div class="input-group">
+                    <label>CGPA / Percentage</label>
+                    <input type="number" step="0.01" placeholder="9.0" required>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-prev">Back</button>
+                    <button type="button" class="btn btn-next">Next</button>
+                </div>
+            </div>
+
+            <div class="form-step">
+                <h2>Skills</h2>
+                <p>Show off your expertise.</p>
+                <div class="input-group">
+                    <label>Primary Skill</label>
+                    <select required>
+                        <option value="">Choose Skill</option>
+                        <option>Web Development</option>
+                        <option>Data Science</option>
+                        <option>Cloud Computing</option>
+                    </select>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-prev">Back</button>
+                    <button type="button" class="btn btn-next">Next</button>
+                </div>
+            </div>
+
+            <div class="form-step">
+                <h2>Confirm</h2>
+                <p>Ready to join the team?</p>
+                <div style="background: #f9f9f9; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 14px;">
+                    Check your details carefully. Once submitted, you cannot edit for 24 hours.
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-prev">Back</button>
+                    <button type="submit" class="btn btn-submit">Submit Form</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const nextBtns = document.querySelectorAll(".btn-next");
+        const prevBtns = document.querySelectorAll(".btn-prev");
+        const progress = document.getElementById("progress");
+        const formSteps = document.querySelectorAll(".form-step");
+        const circles = document.querySelectorAll(".step-circle");
+
+        let currentStep = 0;
+
+        nextBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const inputs = formSteps[currentStep].querySelectorAll("input, select");
+                let allValid = true;
+                inputs.forEach(i => { if(!i.checkValidity()) { i.reportValidity(); allValid = false; }});
+                
+                if(allValid) {
+                    currentStep++;
+                    updateUI();
+                }
+            });
+        });
+
+        prevBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                currentStep--;
+                updateUI();
+            });
+        });
+
+        function updateUI() {
+            formSteps.forEach((step, idx) => {
+                step.classList.toggle("form-step-active", idx === currentStep);
+            });
+
+            circles.forEach((circle, idx) => {
+                circle.classList.toggle("active", idx <= currentStep);
+            });
+
+            const progressWidth = (currentStep / (circles.length - 1)) * 100;
+            progress.style.width = progressWidth + "%";
+        }
+
+        document.getElementById("multiStepForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            document.querySelector(".form-container").innerHTML = `
+                <div style="text-align:center; padding: 40px;">
+                    <h1 style="font-size: 60px;">🚀</h1>
+                    <h2>Applied Successfully!</h2>
+                    <p>Good luck, Pandu Chinnu!</p>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>
